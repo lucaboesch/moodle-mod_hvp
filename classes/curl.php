@@ -43,9 +43,9 @@ class curl extends moodlecurl {
     }
 
     #[\Override]
-    public function put($url, $params = '', $options = []) {
+    public function put($url, $params = '', $options = [], $includeuserpwd = true) {
         $options['CURLOPT_CUSTOMREQUEST'] = 'PUT';
         $options['CURLOPT_POSTFIELDS'] = $params;
-        return $this->request($url, $options);
+        return $this->request($url, $options, $includeuserpwd);
     }
 }
