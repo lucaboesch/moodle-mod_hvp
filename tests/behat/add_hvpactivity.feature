@@ -1,4 +1,4 @@
-@mod @mod_hvpactivity @mod_hvp @_file_upload @_switch_iframe
+@mod @mod_hvp @_file_upload @_switch_iframe
 Feature: Add mod_hvp H5P activity
   In order to let students access a H5P package
   As a teacher
@@ -17,12 +17,23 @@ Feature: Add mod_hvp H5P activity
     And I log in as "admin"
     And I am on site homepage
     And I run the scheduled task "\mod_hvp\task\look_for_updates"
+    And I add a "hvp" activity to course "Course 1" section "1"
+    And I wait until "h5p-editor-iframe" iframe is interactable and switch to it
+    And I click on "Get" "button" in the "#h5p-coursepresentation" "css_element"
+    And I wait until ".h5p-hub-content-type-detail-button-bar .h5p-hub-button-install" "css_element" exists
+    And I wait "2" seconds
+    And I click on "Install" "button" in the ".h5p-hub-content-type-detail-button-bar" "css_element"
     And I wait "60" seconds
+    And I should see "Course Presentation successfully installed!"
+    And I should see "Added"
+    And I should see "new H5P libraries."
+    And I switch to the main frame
+    And I visit '/mod/hvp/library_list.php'
+    And I should see "Course Presentation"
 
   @javascript
-  Scenario: Add an hvpactivity to a course
+  Scenario: Add a hvpactivity to a course
     When I log in as "teacher1"
-    And I am on "Course 1" course homepage with editing mode on
-    And I add a "Interactive Content" to section "1" using the activity chooser
+    And I add a "hvp" activity to course "Course 1" section "1"
     And I wait until "h5p-editor-iframe" iframe is interactable and switch to it
     Then I should see "Select content type"
