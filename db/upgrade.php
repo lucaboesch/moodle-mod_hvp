@@ -658,6 +658,30 @@ function hvp_upgrade_2026102800() {
 }
 
 /**
+ * Migrate from hvp.completionpass to course_modules.completionpassgrade.
+ */
+function hvp_upgrade_2026120100() {
+    global $DB, $CFG;
+
+    // Moodle 4.0 added course_modules.completionpassgrade.
+    if ($CFG->branch < 400) {
+        return;
+    }
+
+    $moduleid = $DB->get_field('modules', 'id', ['name' => 'hvp']);
+
+    $sql = "UPDATE {course_modules} cm
+               SET cm.completionpassgrade = 1
+             WHERE cm.module = :moduleid
+               AND cm.instance IN (
+                   SELECT h.id
+                     FROM {hvp} h
+                    WHERE h.completionpass = 1
+               )";
+    $DB->execute($sql, ['moduleid' => $moduleid]);
+}
+
+/**
  * Hvp module upgrade function.
  *
  * @param string $oldversion The version we are upgrading from
@@ -685,6 +709,7 @@ function xmldb_hvp_upgrade($oldversion) {
         2020112600,
         2026050600,
         2026102800,
+        2026120100,
     ];
 
     foreach ($upgrades as $version) {
